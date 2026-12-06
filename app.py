@@ -129,12 +129,21 @@ def main():
             if hasattr(model, "predict_proba"):
                 probabilities = model.predict_proba(features)[0]
                 classes = getattr(model, "classes_", range(1, len(probabilities) + 1))
-                probability_data = {
-                    str(int(label)): float(probability)
+                probability_data = [
+                    {"Rating": f"{int(label)} stars", "Probability": float(probability)}
                     for label, probability in zip(classes, probabilities)
-                }
+                ]
                 st.markdown("**Model probability by rating**")
-                st.bar_chart(probability_data, y_label="Probability", x_label="Star rating")
+                st.dataframe(probability_data, use_container_width=True, hide_index=True)
+                st.bar_chart(
+                    {
+                        "Rating": [row["Rating"] for row in probability_data],
+                        "Probability": [row["Probability"] for row in probability_data],
+                    },
+                    x="Rating",
+                    y="Probability",
+                    y_label="Probability",
+                )
 
             with st.expander("See the text used by the model"):
                 st.write(cleaned_review)
